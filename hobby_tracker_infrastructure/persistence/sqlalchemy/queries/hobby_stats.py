@@ -6,6 +6,7 @@ from hobby_tracker.application.queries import (
     HobbyStatsQuery,
     HobbyStatsView,
 )
+from hobby_tracker.domain.exceptions import HobbyNotFound
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -47,7 +48,9 @@ class SqlalchemyHobbyStatsHandler:
             )
             .group_by(Hobby.id)
         )
-        result = self._session.execute(stmt_hobby).mappings().one()
+        result = self._session.execute(stmt_hobby).mappings().fetchone()
+        if result is None:
+            raise HobbyNotFound(f"Hobby with id {query.hobby_id} does not exist")
         view = HobbyStatsView(
             stats_chart=bytes(),
             stats=HobbyStats(

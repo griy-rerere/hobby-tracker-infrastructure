@@ -85,7 +85,8 @@ class SqlalchemyActivityRepository:
 
         stmt = select(
             exists().where(
-                models.Activity.id == id, models.Activity.hobby.user_id == self._user_id
+                models.Activity.id == id,
+                models.Activity.hobby.has(user_id=self._user_id),
             )
         )
         return bool(self._session.scalar(stmt))
