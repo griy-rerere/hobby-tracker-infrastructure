@@ -9,7 +9,7 @@ from hobby_tracker.application.queries import (
     HobbiesStatsQuery,
     HobbiesStatsView,
 )
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from ..models import Activity, Hobby
@@ -41,12 +41,15 @@ class SqlalchemyHobbiesStatsHandler:
                     0,
                 ).label("activities"),
             )
-            .join(Activity, Activity.hobby_id == Hobby.id)
-            .where(
-                Hobby.user_id == self._user_id,
-                begin_dt <= Activity.started_at,
-                Activity.started_at < end_dt,
+            .outerjoin(
+                Activity,
+                and_(
+                    Activity.hobby_id == Hobby.id,
+                    begin_dt <= Activity.started_at,
+                    Activity.started_at < end_dt,
+                ),
             )
+            .where(Hobby.user_id == self._user_id)
             .group_by(Hobby.id)
         )
         stmt_common = (
