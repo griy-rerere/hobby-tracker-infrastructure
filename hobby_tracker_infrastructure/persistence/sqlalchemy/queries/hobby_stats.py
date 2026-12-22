@@ -25,7 +25,7 @@ class SqlalchemyHobbyStatsHandler:
             datetime.min.time(),
         )
         days = (query.date_to - query.date_from).days + 1
-    
+
         stmt_hobby = (
             select(
                 Hobby.id.label("hobby_id"),
@@ -50,13 +50,13 @@ class SqlalchemyHobbyStatsHandler:
             )
             .group_by(Hobby.id)
         )
-    
+
         result = self._session.execute(stmt_hobby).mappings().fetchone()
         if result is None:
             raise HobbyNotFound(f"Hobby with id {query.hobby_id} not found")
-    
+
         total_hours = result["total_hours"]
-    
+
         return HobbyStatsView(
             stats_chart=bytes(),
             stats=HobbyStats(

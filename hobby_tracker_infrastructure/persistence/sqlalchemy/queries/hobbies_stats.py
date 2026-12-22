@@ -9,7 +9,7 @@ from hobby_tracker.application.queries import (
     HobbiesStatsQuery,
     HobbiesStatsView,
 )
-from sqlalchemy import func, select, and_
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from ..models import Activity, Hobby
